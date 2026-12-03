@@ -5,6 +5,8 @@ type Stats struct {
 	Keys       int
 	Expiring   int
 	TotalBytes int
+	// AvgValueBytes is the mean value size in bytes.
+	AvgValueBytes int
 }
 
 // Stats returns a point-in-time summary.
@@ -18,6 +20,9 @@ func (s *Store) Stats() Stats {
 			st.Expiring++
 		}
 		st.TotalBytes += len(k) + len(e.value)
+	}
+	if st.Keys > 0 {
+		st.AvgValueBytes = st.TotalBytes / st.Keys
 	}
 	return st
 }
