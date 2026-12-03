@@ -1,7 +1,50 @@
 package main
 
-import "fmt"
+import (
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"az-rev-test/api"
+	"az-rev-test/auth"
+	"az-rev-test/metrics"
+	"az-rev-test/ratelimit"
+	"az-rev-test/store"
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+	addr := os.Getenv("ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	st := store.New()
+	snap := os.Getenv("SNAPSHOT_PATH")
+	if snap != "" {
+		if err := st.Load(snap); err != nil {
+			log.Printf("snapshot load failed: %v", err)
+		}
+	}
+	go func() {
+		for {
+			time.Sleep(30 * time.Second)
+			n := st.Sweep()
+			log.Printf("swept %d expired keys", n)
+			if snap != "" {
+				st.Save(snap)
+			}
+		}
+	}()
+	h := &api.Handler{
+		Store:   st,
+		Metrics: metrics.New(),
+		Limiter: ratelimit.New(20, time.Minute),
+	}
+	mux := http.NewServeMux()
+	token := os.Getenv("API_TOKEN")
+	mux.Handle("/kv", auth.RequireToken(token, h))
+	mux.Handle("/kv/", auth.RequireToken(token, h))
+	mux.Handle("/metrics", h.Metrics.Handler())
+	log.Printf("listening on %s", addr)
+	log.Fatal(http.ListenAndServe(addr, mux))
 }
