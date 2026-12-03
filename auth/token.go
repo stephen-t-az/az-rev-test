@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// RequireToken rejects PUT/DELETE requests that do not carry the expected token.
+// RequireToken rejects mutating (non-GET) requests that do not carry the expected token.
 func RequireToken(token string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
