@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Registry counts requests per route and status.
+// Registry counts requests and latency per route and status.
 type Registry struct {
 	counts    map[string]int
 	latencies map[string]time.Duration
