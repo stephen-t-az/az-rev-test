@@ -1,4 +1,4 @@
-// Package metrics keeps simple in-process request counters.
+// Package metrics keeps simple in-process request counters and latencies.
 package metrics
 
 import (
