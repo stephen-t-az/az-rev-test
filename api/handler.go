@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"az-rev-test/metrics"
 	"az-rev-test/ratelimit"
 	"az-rev-test/store"
 )
@@ -16,6 +17,7 @@ import (
 type Handler struct {
 	Store   *store.Store
 	Limiter *ratelimit.Limiter
+	Metrics *metrics.Registry
 }
 
 type putRequest struct {
@@ -33,8 +35,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	start := time.Now()
+	defer h.Metrics.Observe(r.URL.Path, http.StatusOK, time.Since(start))
+
 	key := strings.TrimPrefix(r.URL.Path, "/kv/")
 	switch {
+	case r.URL.Path == "/kv/_stats":
+		writeJSON(w, http.StatusOK, h.Store.Stats())
 	case r.URL.Path == "/kv" && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, h.Store.Keys())
 	case r.Method == http.MethodGet:

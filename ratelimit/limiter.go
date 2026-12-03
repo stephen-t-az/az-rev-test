@@ -25,6 +25,11 @@ func New(limit int, w time.Duration) *Limiter {
 	return &Limiter{Limit: limit, Window: w, windows: map[string]*window{}}
 }
 
+// Reset forgets all client windows.
+func (l *Limiter) Reset() {
+	l.windows = map[string]*window{}
+}
+
 // Allow reports whether the client identified by key may make a request now.
 func (l *Limiter) Allow(key string) bool {
 	l.mu.Lock()

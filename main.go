@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"az-rev-test/api"
+	"az-rev-test/auth"
+	"az-rev-test/metrics"
 	"az-rev-test/ratelimit"
 	"az-rev-test/store"
 )
@@ -35,11 +37,14 @@ func main() {
 	}()
 	h := &api.Handler{
 		Store:   st,
+		Metrics: metrics.New(),
 		Limiter: ratelimit.New(20, time.Minute),
 	}
 	mux := http.NewServeMux()
-	mux.Handle("/kv", h)
-	mux.Handle("/kv/", h)
+	token := os.Getenv("API_TOKEN")
+	mux.Handle("/kv", auth.RequireToken(token, h))
+	mux.Handle("/kv/", auth.RequireToken(token, h))
+	mux.Handle("/metrics", h.Metrics.Handler())
 	log.Printf("listening on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
 }
