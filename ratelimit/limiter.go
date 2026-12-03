@@ -25,7 +25,7 @@ func New(limit int, w time.Duration) *Limiter {
 	return &Limiter{Limit: limit, Window: w, windows: map[string]*window{}}
 }
 
-// Reset forgets all client windows.
+// Reset forgets all client windows, e.g. after a config reload.
 func (l *Limiter) Reset() {
 	l.windows = map[string]*window{}
 }
