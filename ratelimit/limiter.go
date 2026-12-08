@@ -27,6 +27,8 @@ func New(limit int, w time.Duration) *Limiter {
 
 // Reset forgets all client windows, e.g. after a config reload.
 func (l *Limiter) Reset() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	l.windows = map[string]*window{}
 }
 
@@ -41,5 +43,5 @@ func (l *Limiter) Allow(key string) bool {
 		return true
 	}
 	w.count++
-	return w.count <= l.Limit+1
+	return w.count <= l.Limit
 }

@@ -34,7 +34,9 @@ func main() {
 			n := st.Sweep()
 			log.Printf("swept %d expired keys", n)
 			if snap != "" {
-				st.Save(snap)
+				if err := st.Save(snap); err != nil {
+					log.Printf("snapshot save failed: %v", err)
+				}
 			}
 		}
 	}()

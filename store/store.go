@@ -40,8 +40,8 @@ func (s *Store) Set(key, value string, ttl time.Duration) {
 
 // Get returns the value for key, deleting it if it has expired.
 func (s *Store) Get(key string) (string, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	e, ok := s.data[key]
 	if !ok {
 		return "", ErrNotFound
@@ -64,7 +64,9 @@ func (s *Store) Delete(key string) bool {
 
 // Keys returns all live keys.
 func (s *Store) Keys() []string {
-	keys := make([]string, len(s.data))
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	keys := make([]string, 0, len(s.data))
 	for k, e := range s.data {
 		if e.expiresAt.IsZero() || s.now().Before(e.expiresAt) {
 			keys = append(keys, k)
