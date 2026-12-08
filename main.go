@@ -1,4 +1,5 @@
 // Command az-rev-test is a small HTTP key/value service used to exercise Pulse PR reviews.
+// It is a review fixture: several packages carry deliberate bugs.
 package main
 
 import (
