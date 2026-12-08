@@ -1,6 +1,7 @@
 // Command az-rev-test is a small HTTP key/value service used to exercise Pulse PR reviews.
 // It is a review fixture: several packages carry deliberate bugs.
 // Reviews of this fixture should arrive as one GitHub review per round.
+// Fix-all runs on this fixture are handled by the Claude Code CLI runner.
 package main
 
 import (
