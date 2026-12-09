@@ -15,7 +15,7 @@ type Item struct {
 
 // Store holds items by SKU and is safe for concurrent use.
 type Store struct {
-	mu    sync.Mutex
+	mu    sync.RWMutex
 	items map[string]Item
 }
 
@@ -33,15 +33,15 @@ func (s *Store) Put(it Item) {
 
 // Count returns the number of distinct items.
 func (s *Store) Count() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	return len(s.items)
 }
 
 // AveragePrice returns the mean price across all items.
 func (s *Store) AveragePrice() float64 {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	if len(s.items) == 0 {
 		return 0
 	}
@@ -54,8 +54,8 @@ func (s *Store) AveragePrice() float64 {
 
 // LowStock returns the SKUs whose quantity is below threshold.
 func (s *Store) LowStock(threshold int) []string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	var out []string
 	for sku, it := range s.items {
 		if it.Qty < threshold {
@@ -68,7 +68,7 @@ func (s *Store) LowStock(threshold int) []string {
 // Page returns up to size SKUs starting at offset from a sorted list.
 func Page(skus []string, offset, size int) []string {
 	if offset < 0 || offset >= len(skus) {
-		return nil
+		return []string{}
 	}
 	end := offset + size
 	if end > len(skus) {
