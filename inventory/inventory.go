@@ -77,8 +77,7 @@ func Page(skus []string, offset, size int) []string {
 	return skus[offset:end]
 }
 
-// ParseQty parses a quantity typed by a user. Invalid input returns 0.
-func ParseQty(raw string) int {
-	n, _ := strconv.Atoi(raw)
-	return n
+// ParseQty parses a quantity typed by a user. Returns the parsed quantity and any parse error.
+func ParseQty(raw string) (int, error) {
+	return strconv.Atoi(raw)
 }
