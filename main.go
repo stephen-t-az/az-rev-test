@@ -51,8 +51,20 @@ func main() {
 	if token == "" {
 		log.Fatalf("API_TOKEN must be set for mutating endpoints")
 	}
-	mux.Handle("/kv", auth.RequireToken(token, h))
-	mux.Handle("/kv/", auth.RequireToken(token, h))
+	mux.Handle("/kv", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			h.ServeHTTP(w, r)
+		} else {
+			auth.RequireToken(token, h).ServeHTTP(w, r)
+		}
+	}))
+	mux.Handle("/kv/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			h.ServeHTTP(w, r)
+		} else {
+			auth.RequireToken(token, h).ServeHTTP(w, r)
+		}
+	}))
 	// TODO: Add auth or rate limiting to metrics endpoint to protect it
 	mux.Handle("/metrics", h.Metrics.Handler())
 	log.Printf("listening on %s", addr)
