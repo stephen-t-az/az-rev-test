@@ -42,6 +42,9 @@ func (l *Limiter) Allow(key string) bool {
 		l.windows[key] = &window{start: now, count: 1}
 		return true
 	}
-	w.count++
-	return w.count <= l.Limit
+	if w.count < l.Limit {
+		w.count++
+		return true
+	}
+	return false
 }

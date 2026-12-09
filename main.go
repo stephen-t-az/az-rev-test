@@ -49,10 +49,11 @@ func main() {
 	mux := http.NewServeMux()
 	token := os.Getenv("API_TOKEN")
 	if token == "" {
-		log.Printf("warning: API_TOKEN is not set; mutating endpoints require an empty bearer token")
+		log.Fatalf("API_TOKEN must be set for mutating endpoints")
 	}
 	mux.Handle("/kv", auth.RequireToken(token, h))
 	mux.Handle("/kv/", auth.RequireToken(token, h))
+	// TODO: Add auth or rate limiting to metrics endpoint to protect it
 	mux.Handle("/metrics", h.Metrics.Handler())
 	log.Printf("listening on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
