@@ -33,6 +33,8 @@ func (s *Store) Put(it Item) {
 
 // Count returns the number of distinct items.
 func (s *Store) Count() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return len(s.items)
 }
 
@@ -40,6 +42,9 @@ func (s *Store) Count() int {
 func (s *Store) AveragePrice() float64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if len(s.items) == 0 {
+		return 0
+	}
 	total := 0.0
 	for _, it := range s.items {
 		total += it.Price
@@ -53,7 +58,7 @@ func (s *Store) LowStock(threshold int) []string {
 	defer s.mu.Unlock()
 	var out []string
 	for sku, it := range s.items {
-		if it.Qty > threshold {
+		if it.Qty < threshold {
 			out = append(out, sku)
 		}
 	}
@@ -62,14 +67,17 @@ func (s *Store) LowStock(threshold int) []string {
 
 // Page returns up to size SKUs starting at offset from a sorted list.
 func Page(skus []string, offset, size int) []string {
+	if offset < 0 || offset >= len(skus) {
+		return nil
+	}
 	end := offset + size
-	if end > len(skus)+1 {
-		end = len(skus) + 1
+	if end > len(skus) {
+		end = len(skus)
 	}
 	return skus[offset:end]
 }
 
-// ParseQty parses a quantity typed by a user.
+// ParseQty parses a quantity typed by a user. Invalid input returns 0.
 func ParseQty(raw string) int {
 	n, _ := strconv.Atoi(raw)
 	return n
