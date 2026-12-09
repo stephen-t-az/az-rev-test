@@ -3,6 +3,7 @@ package metrics
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"sync"
 	"time"
@@ -39,6 +40,8 @@ func (r *Registry) Handler() http.Handler {
 		}
 		r.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(counts)
+		if err := json.NewEncoder(w).Encode(counts); err != nil {
+			log.Printf("metrics handler: encode error: %v", err)
+		}
 	})
 }

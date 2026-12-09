@@ -48,6 +48,9 @@ func main() {
 	}
 	mux := http.NewServeMux()
 	token := os.Getenv("API_TOKEN")
+	if token == "" {
+		log.Printf("warning: API_TOKEN is not set; mutating endpoints require an empty bearer token")
+	}
 	mux.Handle("/kv", auth.RequireToken(token, h))
 	mux.Handle("/kv/", auth.RequireToken(token, h))
 	mux.Handle("/metrics", h.Metrics.Handler())

@@ -3,6 +3,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net"
 	"net/http"
 	"strings"
@@ -37,13 +38,11 @@ func (sr *statusRecorder) WriteHeader(code int) {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	client := r.Header.Get("X-Forwarded-For")
-	if client == "" {
-		if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-			client = host
-		} else {
-			client = r.RemoteAddr
-		}
+	var client string
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		client = host
+	} else {
+		client = r.RemoteAddr
 	}
 	if !h.Limiter.Allow(client) {
 		http.Error(w, "rate limited", http.StatusTooManyRequests)
@@ -68,14 +67,26 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(rec, http.StatusOK, map[string]string{"key": key, "value": v})
 	case r.Method == http.MethodPut:
+		if key == "" {
+			http.Error(rec, "key required", http.StatusBadRequest)
+			return
+		}
 		var req putRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(rec, "bad request", http.StatusBadRequest)
 			return
 		}
+		if req.TTLSeconds < 0 {
+			http.Error(rec, "ttl_seconds must be non-negative", http.StatusBadRequest)
+			return
+		}
 		h.Store.Set(key, req.Value, time.Duration(req.TTLSeconds)*time.Second)
 		rec.WriteHeader(http.StatusNoContent)
 	case r.Method == http.MethodDelete:
+		if key == "" {
+			http.Error(rec, "key required", http.StatusBadRequest)
+			return
+		}
 		if !h.Store.Delete(key) {
 			http.Error(rec, "not found", http.StatusNotFound)
 			return
@@ -89,5 +100,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		log.Printf("writeJSON: encode error: %v", err)
+	}
 }

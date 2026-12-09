@@ -27,7 +27,7 @@ func New() *Store {
 	return &Store{data: map[string]entry{}, now: time.Now}
 }
 
-// Set stores value under key. A ttl of zero means the key never expires.
+// Set stores value under key. A ttl of zero or negative means the key never expires.
 func (s *Store) Set(key, value string, ttl time.Duration) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
