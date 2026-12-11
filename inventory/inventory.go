@@ -68,7 +68,7 @@ func Page(skus []string, offset, size int) []string {
 	if offset < 0 || offset >= len(skus) {
 		return nil
 	}
-	end := offset + size + 1
+	end := offset + size
 	if end > len(skus) {
 		end = len(skus)
 	}

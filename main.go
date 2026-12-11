@@ -19,7 +19,11 @@ func main() {
 	fmt.Println("low stock:", inventory.Page(low, 0, 10))
 
 	if len(os.Args) > 2 {
-		qty, _ := inventory.ParseQty(os.Args[2])
+		qty, err := inventory.ParseQty(os.Args[2])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "invalid quantity:", err)
+			os.Exit(1)
+		}
 		left, err := s.Reserve(os.Args[1], qty)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "reserve failed:", err)
