@@ -9,15 +9,40 @@ func TestStore_Restock(t *testing.T) {
 	s := New()
 	s.Put(Item{SKU: "apple", Qty: 3, Price: 1.0})
 
-	newQty := s.Restock("apple", 7)
+	newQty, err := s.Restock("apple", 7)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	if newQty != 10 {
 		t.Fatalf("expected Restock to return 10, got %d", newQty)
 	}
 
 	// Restock again to confirm accumulation
-	newQty = s.Restock("apple", 5)
+	newQty, err = s.Restock("apple", 5)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	if newQty != 15 {
 		t.Fatalf("expected second Restock to return 15, got %d", newQty)
+	}
+}
+
+func TestStore_Restock_unknownSKU(t *testing.T) {
+	s := New()
+
+	qty, err := s.Restock("nonexistent", 5)
+	if err == nil {
+		t.Fatal("expected ErrNotFound for unknown SKU, got nil error")
+	}
+	if err != ErrNotFound {
+		t.Fatalf("expected ErrNotFound, got %v", err)
+	}
+	if qty != 0 {
+		t.Fatalf("expected returned qty 0 for unknown SKU, got %d", qty)
+	}
+	// Store must remain empty — no ghost entry should have been inserted.
+	if s.Count() != 0 {
+		t.Fatalf("expected store to remain empty after Restock of unknown SKU, got count %d", s.Count())
 	}
 }
 

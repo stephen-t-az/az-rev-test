@@ -24,6 +24,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "invalid qty:", err)
 			os.Exit(1)
 		}
-		fmt.Println(os.Args[1], "now has", s.Restock(os.Args[1], qty))
+		newQty, restockErr := s.Restock(os.Args[1], qty)
+		if restockErr != nil {
+			fmt.Fprintln(os.Stderr, "restock error:", restockErr)
+			os.Exit(1)
+		}
+		fmt.Println(os.Args[1], "now has", newQty)
 	}
 }

@@ -2,9 +2,13 @@
 package inventory
 
 import (
+	"errors"
 	"strconv"
 	"sync"
 )
+
+// ErrNotFound is returned when an operation targets a SKU that does not exist in the store.
+var ErrNotFound = errors.New("inventory: SKU not found")
 
 // Item is one product line.
 type Item struct {
