@@ -18,7 +18,7 @@ func main() {
 	fmt.Println("items:", s.Count(), "avg price:", s.AveragePrice())
 	fmt.Println("low stock:", low)
 
-	if len(os.Args) > 1 {
+	if len(os.Args) > 2 {
 		qty, err := inventory.ParseQty(os.Args[2])
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "invalid qty:", err)
