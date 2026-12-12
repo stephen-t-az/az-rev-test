@@ -1,0 +1,81 @@
+// Package inventory tracks stock levels for a small shop.
+package inventory
+
+import (
+	"strconv"
+	"sync"
+)
+
+// Item is one product line.
+type Item struct {
+	SKU   string
+	Qty   int
+	Price float64
+}
+
+// Store holds items by SKU and is safe for concurrent use.
+type Store struct {
+	mu    sync.Mutex
+	items map[string]Item
+}
+
+// New returns an empty store.
+func New() *Store {
+	return &Store{items: map[string]Item{}}
+}
+
+// Put adds or replaces an item.
+func (s *Store) Put(it Item) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.items[it.SKU] = it
+}
+
+// Count returns the number of distinct items.
+func (s *Store) Count() int {
+	return len(s.items)
+}
+
+// AveragePrice returns the mean price across all items.
+func (s *Store) AveragePrice() float64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.items) == 0 {
+		return 0
+	}
+	total := 0.0
+	for _, it := range s.items {
+		total += it.Price
+	}
+	return total / float64(len(s.items))
+}
+
+// LowStock returns the SKUs whose quantity is below threshold.
+func (s *Store) LowStock(threshold int) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []string
+	for sku, it := range s.items {
+		if it.Qty < threshold {
+			out = append(out, sku)
+		}
+	}
+	return out
+}
+
+// Page returns up to size SKUs starting at offset from a sorted list.
+func Page(skus []string, offset, size int) []string {
+	if offset < 0 || offset >= len(skus) {
+		return nil
+	}
+	end := offset + size
+	if end > len(skus) {
+		end = len(skus)
+	}
+	return skus[offset:end]
+}
+
+// ParseQty parses a quantity typed by a user. Returns the parsed quantity and any parse error.
+func ParseQty(raw string) (int, error) {
+	return strconv.Atoi(raw)
+}
