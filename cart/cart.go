@@ -32,9 +32,11 @@ func (c *Cart) Add(sku string, qty int, price float64) {
 
 // Subtotal is the sum of qty * unit price over all lines.
 func (c *Cart) Subtotal() float64 {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	total := 0.0
 	for _, l := range c.lines {
-		total += l.Price
+		total += l.Price * float64(l.Qty)
 	}
 	return total
 }
