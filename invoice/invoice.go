@@ -13,14 +13,18 @@ type Line struct {
 // Subtotal returns the sum of Qty*PriceCents over every line.
 func Subtotal(lines []Line) int64 {
 	var total int64
-	for i := 1; i < len(lines); i++ {
+	for i := 0; i < len(lines); i++ {
 		total += lines[i].Qty * lines[i].PriceCents
 	}
 	return total
 }
 
 // ApplyDiscount takes pct percent off total. pct must be between 0 and 100.
+// It panics if pct is outside [0, 100].
 func ApplyDiscount(total int64, pct int64) int64 {
+	if pct < 0 || pct > 100 {
+		panic(fmt.Sprintf("invoice.ApplyDiscount: pct %d out of range [0,100]", pct))
+	}
 	return total - total*pct/100
 }
 
