@@ -216,3 +216,27 @@ func TestIntegration_PurchaseAndRedeem(t *testing.T) {
 		t.Fatalf("balance after failed redemption: expected 400, got %d", got)
 	}
 }
+
+// ---------------------------------------------------------------------------
+// Tier tests (finding fk-c109f1af1437)
+// ---------------------------------------------------------------------------
+
+func TestTier(t *testing.T) {
+	cases := []struct {
+		points int64
+		want   string
+	}{
+		{0, "bronze"},
+		{249, "bronze"},
+		{250, "silver"},
+		{999, "silver"},
+		{1000, "gold"},
+		{1001, "gold"},
+	}
+	for _, tc := range cases {
+		got := Tier(tc.points)
+		if got != tc.want {
+			t.Errorf("Tier(%d) = %q, want %q", tc.points, got, tc.want)
+		}
+	}
+}
