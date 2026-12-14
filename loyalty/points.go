@@ -26,5 +26,8 @@ func Tier(points int64) string {
 // Redeem spends cost points from balance and returns the new balance, or
 // ErrInsufficientPoints when the balance does not cover the cost.
 func Redeem(balance, cost int64) (int64, error) {
+	if cost > balance {
+		return 0, ErrInsufficientPoints
+	}
 	return balance - cost, nil
 }
